@@ -1,7 +1,7 @@
-const CACHE_NAME = 'basya-card-v1';
+const CACHE_NAME = 'telemost-card-v3';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
-  './assets/basya-happy.png', './assets/basya-sad.png', './assets/boy.png',
+  './assets/basya-happy.png', './assets/basya-sad.png', './assets/boy.png', './assets/anya-hugs-basya.png',
   './assets/app-icon.png', './assets/app-icon-512.png'
 ];
 self.addEventListener('install', (event) => {

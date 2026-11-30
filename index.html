@@ -205,8 +205,27 @@
     .is-closed .closed-screen { display: flex; opacity: 1; }
     .footnote { text-align: center; color: #a39186; font-size: 10px; margin: 14px 0 0; letter-spacing: .04em; }
     .screen { display: none; }
-    .screen.active { display: block; }
+    .screen.active { display: block; animation: screen-enter .48s cubic-bezier(.2,.75,.25,1) both; }
+    .card { transition: transform .28s ease, box-shadow .28s ease; }
+    .card.button-pop { animation: card-pop .28s ease; }
+    .btn { position: relative; overflow: hidden; }
+    .btn::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.38) 0 2%, transparent 3%); opacity: 0; transform: scale(.2); transition: transform .35s ease, opacity .35s ease; }
+    .btn.is-pressed::after { opacity: 1; transform: scale(5); }
+    .btn.is-pressed { transform: scale(.96); }
+    .btn:disabled { opacity: .65; cursor: wait; }
+    .cat-stage img { transform-origin: 50% 88%; will-change: transform; }
+    .basya-idle { animation: basya-breathe 3s ease-in-out infinite; }
+    .basya-happy { animation: basya-hop 1.65s ease-in-out infinite; }
+    .basya-sad { animation: basya-sad-breathe 3.8s ease-in-out infinite; }
+    #tapBasya:active .cat-stage img { animation: basya-pat .34s ease; }
+    #tapBasya.patted .cat-stage img { animation: basya-pat .55s ease; }
+    @keyframes screen-enter { from { opacity: 0; transform: translateY(13px) scale(.985); filter: blur(2px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
     @keyframes card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes card-pop { 0% { transform: scale(1); } 45% { transform: scale(1.012); } 100% { transform: scale(1); } }
+    @keyframes basya-breathe { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-1deg); } }
+    @keyframes basya-hop { 0%,100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-10px) rotate(-2deg); } 55% { transform: translateY(-7px) rotate(2deg); } 75% { transform: translateY(0) rotate(0); } }
+    @keyframes basya-sad-breathe { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(2px) scale(1.008,.992); } }
+    @keyframes basya-pat { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(1.06,.94) rotate(-3deg); } 70% { transform: scale(.97,1.04) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
     @keyframes float { 0%,100% { transform: translateY(0) rotate(-7deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
     @keyframes twinkle { 0%,100% { opacity: .4; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
     @keyframes loading { from { width: 0; } to { width: 100%; } }
@@ -232,11 +251,11 @@
       <div class="screen active" id="screen-start">
         <div class="cat-stage small">
           <span class="sparkle sparkle-one">✧</span>
-          <img src="assets/basya-happy.png" alt="Пиксельный Бася сидит и смотрит вперёд">
-          <span class="floating-heart heart-right">♡</span>
+          <img src="assets/basya-happy.png" alt="Пиксельный Бася сидит и смотрит вперёд" class="basya-idle">
+          
         </div>
         <h1>Хочешь сегодня поговорить со мной<span class="question-mark">?</span></h1>
-        <p class="subtitle">Бася очень надеется на один уютный разговор ♡</p>
+        <p class="subtitle">Бася очень надеется на один уютный разговор</p>
         <div class="buttons">
           <button class="btn btn-primary" id="startYes">Да!</button>
           <button class="btn btn-secondary" id="startNo">Нет</button>
@@ -246,10 +265,9 @@
       <!-- HAPPY BASYA -->
       <div class="screen" id="screen-happy">
         <div class="cat-stage">
-          <span class="floating-heart heart-left">♡</span>
-          <span class="floating-heart heart-right">♥</span>
+          
           <span class="sparkle sparkle-one">✧</span>
-          <img src="assets/basya-happy.png" alt="Весёлый Бася">
+          <img src="assets/basya-happy.png" alt="Весёлый Бася" class="basya-happy">
         </div>
         <h2>Ура-а-а!</h2>
         <p class="subtitle">Бася очень рад твоему ответу. Осталось выбрать, когда увидимся в Телемосте.</p>
@@ -260,11 +278,11 @@
       <!-- SCHEDULE -->
       <div class="screen" id="screen-schedule">
         <div class="cat-stage small">
-          <img src="assets/basya-happy.png" alt="Бася ждёт выбора даты">
+          <img src="assets/basya-happy.png" alt="Бася ждёт выбора даты" class="basya-idle">
           <span class="sparkle sparkle-two">✦</span>
         </div>
         <h2>Когда тебе удобно?</h2>
-        <p class="subtitle">Выбери день и время — я подстроюсь ♡</p>
+        <p class="subtitle">Выбери день и время — я подстроюсь</p>
         <div class="two-fields">
           <div class="field">
             <label for="callDate">Дата</label>
@@ -284,8 +302,8 @@
       <div class="screen" id="screen-loading">
         <div class="cat-stage">
           <span class="sparkle sparkle-one">✧</span>
-          <span class="floating-heart heart-left">♡</span>
-          <img src="assets/basya-happy.png" alt="Бася радуется и передаёт сообщение" class="bouncy-cat">
+          
+          <img src="assets/basya-happy.png" alt="Бася радуется и передаёт сообщение" class="basya-happy bouncy-cat">
         </div>
         <h2>Бася всё записывает…</h2>
         <p class="subtitle">Проверяем расписание и отправляем сообщение</p>
@@ -295,16 +313,14 @@
 
       <!-- CONFIRMATION -->
       <div class="screen" id="screen-done">
-        <div class="cat-stage small">
-          <span class="floating-heart heart-left">♡</span>
-          <span class="floating-heart heart-right">♡</span>
-          <img src="assets/basya-happy.png" alt="Довольный Бася">
+        <div class="cat-stage">
+          <img src="assets/anya-hugs-basya.png" alt="Аня обнимает Басю" style="width:min(100%,340px);max-height:300px">
         </div>
         <h2>Договорились!</h2>
         <div class="date-result" id="chosenDateLabel"></div>
-        <p class="subtitle">День и время выбраны, буду ждать тебя в Телемосте в это время. Если что-то не получится, предупреди меня обязательно ♡</p>
+        <p class="subtitle">День и время выбраны, буду ждать тебя в Телемосте в это время. Если что-то не получится, предупреди меня обязательно</p>
         <p class="status" id="bookingMailStatus" aria-live="polite"></p>
-        <button class="btn btn-primary btn-wide" id="finishDone">Хорошо ♡</button>
+        <button class="btn btn-primary btn-wide" id="finishDone">Хорошо</button>
       </div>
 
       <!-- FIRST NO / SAD BASYA -->
@@ -313,7 +329,7 @@
         <button class="tap-cat" id="tapBasya" aria-label="Нажми на Басю, чтобы написать ему">
           <div class="cat-stage">
             <span class="sparkle sparkle-one">…</span>
-            <img src="assets/basya-sad.png" alt="Бася лежит и грустит">
+            <img src="assets/basya-sad.png" alt="Бася лежит и грустит" class="basya-sad">
           </div>
         </button>
         <p class="tap-hint">Нажми на Басю — он хочет тебя выслушать</p>
@@ -330,9 +346,10 @@
       <!-- BASYA REPLY -->
       <div class="screen" id="screen-reply">
         <div class="cat-stage small">
-          <img src="assets/basya-sad.png" alt="Немного расстроенный Бася">
+          <img src="assets/basya-sad.png" alt="Немного расстроенный Бася" class="basya-sad">
         </div>
         <div class="message-bubble">Бася очень расстроен… Может, всё-таки созвонимся? Он обещает быть самым милым котом на связи.</div>
+        <p class="status" id="replyMailStatus" aria-live="polite">Бася передаёт тебе ответ…</p>
         <div class="buttons">
           <button class="btn btn-primary" id="secondYes">Ладно, давай</button>
           <button class="btn btn-secondary" id="secondNo">Всё-таки нет</button>
@@ -350,9 +367,8 @@
         <p class="tiny">Открытка закроется через несколько секунд…</p>
       </div>
     </section>
-    <p class="footnote">сделано с теплом и одной пушистой лапкой</p>
   </main>
-  <div class="closed-screen" id="closedScreen" aria-live="polite">♡</div>
+  <div class="closed-screen" id="closedScreen" aria-live="polite">До встречи</div>
 
   <script>
     (function () {
@@ -367,8 +383,21 @@
       const screens = ['start','happy','schedule','loading','done','sad','reply','goodbye'];
       function showScreen(name) {
         screens.forEach((key) => $('screen-' + key).classList.toggle('active', key === name));
-        window.scrollTo(0, 0);
+        const card = document.querySelector('.card');
+        card.classList.remove('button-pop');
+        void card.offsetWidth;
+        card.classList.add('button-pop');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+      // Small tactile feedback: a quick button press ripple, without overwhelming decoration.
+      document.querySelectorAll('.btn').forEach((button) => {
+        button.addEventListener('click', () => {
+          button.classList.remove('is-pressed');
+          void button.offsetWidth;
+          button.classList.add('is-pressed');
+          window.setTimeout(() => button.classList.remove('is-pressed'), 360);
+        });
+      });
       function localDateString(date) {
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -397,23 +426,30 @@
         catch (error) { return 'местное время устройства'; }
       }
       async function sendMail(subject, message) {
-        const payload = {
-          name: 'Ответ из открытки «Бася зовёт»',
-          _subject: subject,
-          message: message,
-          _honey: ''
-        };
-        const response = await fetch(MAIL_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        let result = {};
-        try { result = await response.json(); } catch (error) { result = {}; }
-        if (!response.ok || result.success === false || result.success === 'false') {
-          throw new Error(result.message || 'Не получилось отправить письмо.');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 9000);
+        try {
+          const payload = {
+            name: 'Ответ из открытки «Бася зовёт»',
+            _subject: subject,
+            message: message,
+            _honey: ''
+          };
+          const response = await fetch(MAIL_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          let result = {};
+          try { result = await response.json(); } catch (error) { result = {}; }
+          if (!response.ok || result.success === false || result.success === 'false') {
+            throw new Error(result.message || 'Почтовый сервис отклонил отправку.');
+          }
+          return result;
+        } finally {
+          clearTimeout(timeout);
         }
-        return result;
       }
       function setStatus(id, text, kind) {
         const node = $(id);
@@ -465,13 +501,16 @@
         if (results[1].ok) {
           setStatus('bookingMailStatus', 'Бася отправил тебе подтверждение на почту ♡', 'success');
         } else {
-          setStatus('bookingMailStatus', 'Дата выбрана, но письмо не ушло: ' + results[1].error + ' Можно повторить выбор или написать вручную на ' + EMAIL_TO + '.', 'error');
+          setStatus('bookingMailStatus', 'Дата выбрана! Не удалось подтвердить отправку письма автоматически. Напиши мне на ' + EMAIL_TO + ' — я буду знать о выборе.', 'error');
         }
         showScreen('done');
       });
       $('finishDone').addEventListener('click', () => showScreen('start'));
 
       $('tapBasya').addEventListener('click', () => {
+        $('tapBasya').classList.remove('patted');
+        void $('tapBasya').offsetWidth;
+        $('tapBasya').classList.add('patted');
         $('dialogPanel').classList.add('visible');
         $('whyText').focus();
       });
@@ -484,26 +523,24 @@
         }
         $('sendWhy').disabled = true;
         $('sendWhy').textContent = 'Бася читает…';
+        setStatus('whyStatus', 'Бася прочитал твоё сообщение ♡', 'success');
         const mailMessage = [
-          'Аня нажала «Нет» и написала Баське:',
-          '',
-          reason,
-          '',
+          'Аня нажала «Нет» и написала Баське:', '', reason, '',
           'Время ответа: ' + new Date().toLocaleString('ru-RU'),
           'Часовой пояс устройства: ' + getTimezone()
         ].join('\n');
-        try {
-          await sendMail('Аня ответила Баське', mailMessage);
-          setStatus('whyStatus', 'Сообщение отправлено. Бася всё прочитал ♡', 'success');
-        } catch (error) {
-          setStatus('whyStatus', 'Не получилось отправить письмо: ' + error.message + ' Проверь подключение и попробуй ещё раз.', 'error');
-          $('sendWhy').disabled = false;
-          $('sendWhy').textContent = 'Повторить отправку';
-          return;
-        }
-        $('sendWhy').disabled = false;
-        $('sendWhy').textContent = 'Отправлено';
-        setTimeout(() => showScreen('reply'), 650);
+
+        // Не блокируем сценарий из-за почтовой сети: ответ Басин показываем сразу,
+        // а результат отправки письма обновляем уже на следующем экране.
+        showScreen('reply');
+        setStatus('replyMailStatus', 'Бася передаёт твоё сообщение…', '');
+        sendMail('Аня ответила Баське', mailMessage)
+          .then(() => setStatus('replyMailStatus', 'Сообщение отправлено на почту ♡', 'success'))
+          .catch(() => setStatus('replyMailStatus', 'Бася прочитал сообщение, но почта пока не ответила. Проверь подключение или напиши мне напрямую: ' + EMAIL_TO, 'error'))
+          .finally(() => {
+            $('sendWhy').disabled = false;
+            $('sendWhy').textContent = 'Отправить Баське';
+          });
       });
       $('secondYes').addEventListener('click', () => showScreen('schedule'));
       $('secondNo').addEventListener('click', () => {
