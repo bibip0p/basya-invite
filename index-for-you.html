@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5eee7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="For You!!">
+  <meta name="description" content="Маленькая открытка с Басей и приглашением на созвон.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app-icon.png">
+  <title>For You!!</title>
+  <style>
+    :root {
+      --paper: #f5eee7;
+      --paper-deep: #eadbd0;
+      --ink: #342a27;
+      --muted: #81736b;
+      --rose: #b76e74;
+      --rose-dark: #96535c;
+      --cream: #fffaf5;
+      --line: #e6d6cb;
+      --shadow: 0 18px 45px rgba(85, 57, 45, .10);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--paper); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 8%, rgba(255,255,255,.85), transparent 28%),
+        radial-gradient(circle at 90% 80%, rgba(231,207,192,.40), transparent 30%),
+        var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    button, input, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .app-shell {
+      width: min(100%, 470px);
+      min-height: calc(100vh - 42px);
+      min-height: calc(100svh - 42px);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: opacity .9s ease, transform .9s ease;
+    }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .topline::before, .topline::after { content: ""; width: 24px; height: 1px; background: #cbb9ad; }
+    .card {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(23px, 6vw, 34px) clamp(19px, 6vw, 32px) 28px;
+      border: 1px solid rgba(209,187,174,.6);
+      border-radius: 27px;
+      background: rgba(255,250,245,.88);
+      box-shadow: var(--shadow);
+      text-align: center;
+      animation: card-in .48s ease both;
+    }
+    .card::before, .card::after {
+      content: "✦";
+      position: absolute;
+      color: #d7b4a9;
+      font-size: 16px;
+      opacity: .75;
+    }
+    .card::before { top: 17px; left: 18px; }
+    .card::after { right: 19px; bottom: 15px; font-size: 12px; }
+    h1, h2, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(28px, 7.6vw, 38px);
+      line-height: 1.12;
+      font-weight: 600;
+      letter-spacing: -.035em;
+    }
+    h2 {
+      margin-bottom: 9px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(25px, 6.5vw, 32px);
+      line-height: 1.15;
+      font-weight: 600;
+    }
+    .subtitle { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 21px; }
+    .tiny { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .cat-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 190px;
+      margin: -2px auto 13px;
+    }
+    .cat-stage img {
+      display: block;
+      width: min(70%, 235px);
+      max-height: 236px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 8px 0 rgba(87,59,45,.06));
+    }
+    .cat-stage.small img { width: min(60%, 190px); max-height: 180px; }
+    .floating-heart { position: absolute; color: #c17c82; font-size: 24px; animation: float 2.2s ease-in-out infinite; }
+    .heart-left { left: 18%; top: 17%; }
+    .heart-right { right: 16%; top: 34%; animation-delay: .4s; }
+    .sparkle { position: absolute; color: #c5a38f; font-size: 19px; animation: twinkle 1.8s ease-in-out infinite; }
+    .sparkle-one { right: 22%; top: 8%; }
+    .sparkle-two { left: 21%; bottom: 13%; animation-delay: .6s; }
+    .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 19px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 53px;
+      padding: 13px 17px;
+      border: 1px solid transparent;
+      border-radius: 16px;
+      font-weight: 650;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .btn:active { transform: scale(.97); }
+    .btn:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgba(183,110,116,.28); outline-offset: 2px; }
+    .btn-primary { color: white; background: var(--rose); box-shadow: 0 7px 16px rgba(183,110,116,.22); }
+    .btn-primary:active { background: var(--rose-dark); }
+    .btn-secondary { color: var(--ink); background: #f3e9e1; border-color: #e7d7cc; }
+    .btn-wide { width: 100%; margin-top: 13px; }
+    .btn-quiet { color: var(--muted); background: transparent; border-color: transparent; min-height: 40px; font-size: 13px; }
+    .question-mark { display: inline-block; margin-left: 5px; color: #c17c82; }
+    .field { text-align: left; margin: 16px 0 0; }
+    .field label { display: block; margin: 0 0 8px 3px; color: #76665d; font-size: 13px; font-weight: 650; }
+    .field input, .field textarea {
+      display: block;
+      width: 100%;
+      min-height: 53px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      background: #fffdfb;
+      font-size: 16px;
+      box-shadow: inset 0 1px 2px rgba(60,40,30,.03);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .field textarea { min-height: 100px; resize: vertical; line-height: 1.5; }
+    .two-fields { display: grid; grid-template-columns: 1.2fr .8fr; gap: 11px; }
+    .message-bubble {
+      margin: 0 auto 11px;
+      max-width: 310px;
+      padding: 12px 15px;
+      border-radius: 17px 17px 17px 5px;
+      background: #f2e6dd;
+      color: #5d4c43;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+    .tap-cat {
+      display: block;
+      width: 100%;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .tap-cat .cat-stage { margin-bottom: 0; }
+    .tap-hint { color: var(--rose-dark); font-size: 12px; margin: -4px 0 13px; }
+    .dialog-panel { display: none; text-align: left; margin-top: 8px; animation: card-in .3s ease both; }
+    .dialog-panel.visible { display: block; }
+    .status { min-height: 18px; margin: 9px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .status.error { color: #a24e52; }
+    .status.success { color: #5c8064; }
+    .loader-track { height: 8px; width: min(100%, 230px); margin: 18px auto 0; border-radius: 99px; background: #eee0d7; overflow: hidden; }
+    .loader-fill { height: 100%; width: 0; border-radius: inherit; background: #bd7a7b; }
+    #screen-loading.active .loader-fill { animation: loading 7s linear forwards; }
+    .loading-caption { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .date-result { display: inline-block; margin: 7px auto 16px; padding: 10px 15px; border-radius: 13px; background: #f4e8df; color: #7e5051; font-weight: 650; }
+    .final-scene { display: flex; justify-content: center; align-items: flex-end; gap: 9px; min-height: 235px; margin: 4px auto 8px; }
+    .final-scene img { width: 46%; max-height: 245px; object-fit: contain; image-rendering: pixelated; }
+    .final-scene .boy { max-height: 234px; animation: walk-boy .62s steps(2,end) infinite, walk-bob .62s ease-in-out infinite; transform-origin: 50% 100%; }
+    .final-scene .walking-cat { animation: walk-cat .58s steps(2,end) infinite, walk-bob .58s ease-in-out infinite; transform-origin: 50% 100%; }
+    .final-scene.walking .boy { animation-delay: 0s, 0s; }
+    .final-scene.walking .walking-cat { animation-delay: .14s, .14s; }
+    @keyframes walk-boy { 0%,100% { transform: translateX(0) skewY(0); } 50% { transform: translateX(3px) skewY(-2deg); } }
+    @keyframes walk-cat { 0%,100% { transform: translateX(0) rotate(-2deg); } 50% { transform: translateX(3px) rotate(3deg); } }
+    @keyframes walk-bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+    .goodbye-copy { font-family: Georgia, "Times New Roman", serif; font-size: 23px; line-height: 1.3; margin-bottom: 7px; }
+    .closed-screen { display: none; min-height: 100vh; min-height: 100svh; align-items: center; justify-content: center; color: #a18f83; text-align: center; font-family: Georgia,serif; font-size: 15px; opacity: 0; transition: opacity 1s ease; }
+    .is-closing .app-shell { opacity: 0; transform: scale(.97); pointer-events: none; }
+    .is-closed .app-shell { display: none; }
+    .is-closed .closed-screen { display: flex; opacity: 1; }
+    .footnote { text-align: center; color: #a39186; font-size: 10px; margin: 14px 0 0; letter-spacing: .04em; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: screen-enter .48s cubic-bezier(.2,.75,.25,1) both; }
+    .card { transition: transform .28s ease, box-shadow .28s ease; }
+    .card.button-pop { animation: card-pop .28s ease; }
+    .btn { position: relative; overflow: hidden; }
+    .btn::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.38) 0 2%, transparent 3%); opacity: 0; transform: scale(.2); transition: transform .35s ease, opacity .35s ease; }
+    .btn.is-pressed::after { opacity: 1; transform: scale(5); }
+    .btn.is-pressed { transform: scale(.96); }
+    .btn:disabled { opacity: .65; cursor: wait; }
+    .cat-stage img { transform-origin: 50% 88%; will-change: transform; }
+    .basya-idle { animation: basya-breathe 3s ease-in-out infinite; }
+    .basya-happy { animation: basya-hop 1.65s ease-in-out infinite; }
+    .basya-sad { animation: basya-sad-breathe 3.8s ease-in-out infinite; }
+    #tapBasya:active .cat-stage img { animation: basya-pat .34s ease; }
+    #tapBasya.patted .cat-stage img { animation: basya-pat .55s ease; }
+    @keyframes screen-enter { from { opacity: 0; transform: translateY(13px) scale(.985); filter: blur(2px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+    @keyframes card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes card-pop { 0% { transform: scale(1); } 45% { transform: scale(1.012); } 100% { transform: scale(1); } }
+    @keyframes basya-breathe { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-1deg); } }
+    @keyframes basya-hop { 0%,100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-10px) rotate(-2deg); } 55% { transform: translateY(-7px) rotate(2deg); } 75% { transform: translateY(0) rotate(0); } }
+    @keyframes basya-sad-breathe { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(2px) scale(1.008,.992); } }
+    @keyframes basya-pat { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(1.06,.94) rotate(-3deg); } 70% { transform: scale(.97,1.04) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-7deg); } 50% { transform: translateY(-9px) rotate(5deg); } }
+    @keyframes twinkle { 0%,100% { opacity: .4; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+    @keyframes loading { from { width: 0; } to { width: 100%; } }
+    @media (max-height: 720px) {
+      .app-shell { justify-content: flex-start; }
+      .topline { margin-bottom: 9px; }
+      .card { padding-top: 22px; padding-bottom: 20px; }
+      .cat-stage { min-height: 145px; }
+      .cat-stage img { max-height: 185px; }
+      .final-scene { min-height: 190px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .loader-fill { animation-duration: 7s !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell" id="appShell">
+    <div class="topline">For You!!</div>
+    <section class="card">
+      <!-- START -->
+      <div class="screen active" id="screen-start">
+        <div class="cat-stage small">
+          <span class="sparkle sparkle-one">✧</span>
+          <img src="assets/basya-happy.png" alt="Пиксельный Бася сидит и смотрит вперёд" class="basya-idle">
+          
+        </div>
+        <h1>Хочешь сегодня поговорить со мной<span class="question-mark">?</span></h1>
+        <p class="subtitle">Бася очень надеется на один уютный разговор</p>
+        <div class="buttons">
+          <button class="btn btn-primary" id="startYes">Да!</button>
+          <button class="btn btn-secondary" id="startNo">Нет</button>
+        </div>
+      </div>
+
+      <!-- HAPPY BASYA -->
+      <div class="screen" id="screen-happy">
+        <div class="cat-stage">
+          
+          <span class="sparkle sparkle-one">✧</span>
+          <img src="assets/basya-happy.png" alt="Весёлый Бася" class="basya-happy">
+        </div>
+        <h2>Ура-а-а!</h2>
+        <p class="subtitle">Бася очень рад твоему ответу. Осталось выбрать, когда увидимся в Телемосте.</p>
+        <button class="btn btn-primary btn-wide" id="goSchedule">Выбрать дату и время</button>
+        <button class="btn btn-quiet btn-wide" id="backStartFromHappy">Назад</button>
+      </div>
+
+      <!-- SCHEDULE -->
+      <div class="screen" id="screen-schedule">
+        <div class="cat-stage small">
+          <img src="assets/basya-happy.png" alt="Бася ждёт выбора даты" class="basya-idle">
+          <span class="sparkle sparkle-two">✦</span>
+        </div>
+        <h2>Когда тебе удобно?</h2>
+        <p class="subtitle">Выбери день и время — я подстроюсь</p>
+        <div class="two-fields">
+          <div class="field">
+            <label for="callDate">Дата</label>
+            <input id="callDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="callTime">Время</label>
+            <input id="callTime" type="time" required>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-wide" id="confirmTime">Подтвердить выбор</button>
+        <p class="status" id="scheduleStatus" aria-live="polite"></p>
+        <button class="btn btn-quiet btn-wide" id="backHappy">Назад</button>
+      </div>
+
+      <!-- LOADING -->
+      <div class="screen" id="screen-loading">
+        <div class="cat-stage">
+          <span class="sparkle sparkle-one">✧</span>
+          
+          <img src="assets/basya-happy.png" alt="Бася радуется и передаёт сообщение" class="basya-happy bouncy-cat">
+        </div>
+        <h2>Бася всё записывает…</h2>
+        <p class="subtitle">Проверяем расписание и отправляем сообщение</p>
+        <div class="loader-track"><div class="loader-fill"></div></div>
+        <p class="loading-caption">Пушистые лапки работают очень быстро</p>
+      </div>
+
+      <!-- CONFIRMATION -->
+      <div class="screen" id="screen-done">
+        <div class="cat-stage">
+          <img src="assets/anya-hugs-basya.png" alt="Аня обнимает Басю" style="width:min(100%,340px);max-height:300px">
+        </div>
+        <h2>Договорились!</h2>
+        <div class="date-result" id="chosenDateLabel"></div>
+        <p class="subtitle">День и время выбраны, буду ждать тебя в Телемосте в это время. Если что-то не получится, предупреди меня обязательно</p>
+        <p class="status" id="bookingMailStatus" aria-live="polite"></p>
+        <button class="btn btn-primary btn-wide" id="finishDone">Хорошо</button>
+      </div>
+
+      <!-- FIRST NO / SAD BASYA -->
+      <div class="screen" id="screen-sad">
+        <div class="message-bubble">Ой… а почему? 🥺</div>
+        <button class="tap-cat" id="tapBasya" aria-label="Нажми на Басю, чтобы написать ему">
+          <div class="cat-stage">
+            <span class="sparkle sparkle-one">…</span>
+            <img src="assets/basya-sad.png" alt="Бася лежит и грустит" class="basya-sad">
+          </div>
+        </button>
+        <p class="tap-hint">Нажми на Басю — он хочет тебя выслушать</p>
+        <div class="dialog-panel" id="dialogPanel">
+          <div class="field">
+            <label for="whyText">Что случилось?</label>
+            <textarea id="whyText" maxlength="1200" placeholder="Напиши Баське пару слов…"></textarea>
+          </div>
+          <button class="btn btn-primary btn-wide" id="sendWhy">Отправить Баське</button>
+          <p class="status" id="whyStatus" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- BASYA REPLY -->
+      <div class="screen" id="screen-reply">
+        <div class="cat-stage small">
+          <img src="assets/basya-sad.png" alt="Немного расстроенный Бася" class="basya-sad">
+        </div>
+        <div class="message-bubble">Бася очень расстроен… Может, всё-таки созвонимся? Он обещает быть самым милым котом на связи.</div>
+        <p class="status" id="replyMailStatus" aria-live="polite">Бася передаёт тебе ответ…</p>
+        <div class="buttons">
+          <button class="btn btn-primary" id="secondYes">Ладно, давай</button>
+          <button class="btn btn-secondary" id="secondNo">Всё-таки нет</button>
+        </div>
+      </div>
+
+      <!-- GOODBYE -->
+      <div class="screen" id="screen-goodbye">
+        <div class="final-scene walking">
+          <img src="assets/boy.png" class="boy" alt="Твой пиксельный персонаж идёт">
+          <img src="assets/basya-happy.png" class="walking-cat" alt="Бася шагает рядом">
+        </div>
+        <p class="goodbye-copy">Ладно… мы с Басей уходим.</p>
+        <p class="subtitle">Но всё равно будем рады, если передумаешь. Береги себя ♡</p>
+        <p class="tiny">Открытка закроется через несколько секунд…</p>
+      </div>
+    </section>
+  </main>
+  <div class="closed-screen" id="closedScreen" aria-live="polite">До встречи</div>
+
+  <script>
+    (function () {
+      'use strict';
+      // Почтовый адрес задан создателем открытки. Отправка включится после подтверждения FormSubmit.
+      const EMAIL_TO = 'demixeg2@gmail.com';
+      // FormSubmit activation token supplied for this recipient.
+      const FORMSUBMIT_TOKEN = '823cf7d1ec9c4ba0d9c6eb4a90b1b8c0';
+      const MAIL_ENDPOINT = 'https://formsubmit.co/ajax/' + FORMSUBMIT_TOKEN;
+      const $ = (id) => document.getElementById(id);
+      let closingTimer = null;
+      let selectedDateTime = null;
+
+      const screens = ['start','happy','schedule','loading','done','sad','reply','goodbye'];
+      function showScreen(name) {
+        screens.forEach((key) => $('screen-' + key).classList.toggle('active', key === name));
+        const card = document.querySelector('.card');
+        card.classList.remove('button-pop');
+        void card.offsetWidth;
+        card.classList.add('button-pop');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      // Small tactile feedback: a quick button press ripple, without overwhelming decoration.
+      document.querySelectorAll('.btn').forEach((button) => {
+        button.addEventListener('click', () => {
+          button.classList.remove('is-pressed');
+          void button.offsetWidth;
+          button.classList.add('is-pressed');
+          window.setTimeout(() => button.classList.remove('is-pressed'), 360);
+        });
+      });
+      function localDateString(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+      function updateDateLimits() {
+        const today = localDateString(new Date());
+        $('callDate').min = today;
+        const chosen = $('callDate').value;
+        $('callTime').min = chosen === today
+          ? String(new Date().getHours()).padStart(2, '0') + ':' + String(new Date().getMinutes()).padStart(2, '0')
+          : '';
+      }
+      $('callDate').value = localDateString(new Date());
+      updateDateLimits();
+      $('callDate').addEventListener('change', updateDateLimits);
+
+      function formatDate(dateString) {
+        const parts = dateString.split('-').map(Number);
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+        return date.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+      function getTimezone() {
+        try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'местное время устройства'; }
+        catch (error) { return 'местное время устройства'; }
+      }
+      async function sendMail(subject, message) {
+        // FormSubmit AJAX endpoint returns JSON, so the page can confirm
+        // whether the service accepted the notification without an iframe.
+        const response = await fetch(MAIL_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            _subject: subject,
+            _captcha: 'false',
+            _template: 'table',
+            message: message
+          })
+        });
+
+        let result;
+        try {
+          result = await response.json();
+        } catch (error) {
+          throw new Error('Почтовый сервис вернул непонятный ответ.');
+        }
+
+        if (!response.ok || result.success === false || result.success === 'false') {
+          throw new Error(result.message || 'Почтовый сервис не принял сообщение.');
+        }
+        return result;
+      }
+      function setStatus(id, text, kind) {
+        const node = $(id);
+        node.textContent = text || '';
+        node.className = 'status' + (kind ? ' ' + kind : '');
+      }
+
+      $('startYes').addEventListener('click', () => showScreen('happy'));
+      $('startNo').addEventListener('click', () => {
+        $('dialogPanel').classList.remove('visible');
+        $('whyText').value = '';
+        setStatus('whyStatus', '', '');
+        showScreen('sad');
+      });
+      $('goSchedule').addEventListener('click', () => showScreen('schedule'));
+      $('backStartFromHappy').addEventListener('click', () => showScreen('start'));
+      $('backHappy').addEventListener('click', () => showScreen('happy'));
+
+      $('confirmTime').addEventListener('click', async () => {
+        const date = $('callDate').value;
+        const time = $('callTime').value;
+        if (!date || !time) {
+          setStatus('scheduleStatus', 'Сначала выбери и дату, и время ♡', 'error');
+          return;
+        }
+        const localChoice = new Date(date + 'T' + time);
+        if (Number.isNaN(localChoice.getTime()) || localChoice.getTime() < Date.now() - 60000) {
+          setStatus('scheduleStatus', 'Это время уже прошло — выбери, пожалуйста, другое.', 'error');
+          return;
+        }
+        selectedDateTime = { date, time };
+        const label = formatDate(date) + ', ' + time;
+        $('chosenDateLabel').textContent = label;
+        setStatus('scheduleStatus', '', '');
+        showScreen('loading');
+
+        const mailMessage = [
+          'Аня выбрала время для созвона в Телемосте.',
+          'Дата: ' + label,
+          'Часовой пояс устройства: ' + getTimezone(),
+          'Локальное время отправки: ' + new Date().toLocaleString('ru-RU'),
+          'Ответ: Да, хочу поговорить.'
+        ].join('\n');
+        const minLoader = new Promise((resolve) => setTimeout(resolve, 7000));
+        const mailAttempt = sendMail('Аня выбрала дату и время для созвона', mailMessage)
+          .then(() => ({ ok: true }))
+          .catch((error) => ({ ok: false, error: error.message }));
+        const results = await Promise.all([minLoader, mailAttempt]);
+        if (results[1].ok) {
+          setStatus('bookingMailStatus', 'Бася передал уведомление почтовому сервису. Проверь почту чуть позже ♡', 'success');
+        } else {
+          setStatus('bookingMailStatus', 'Дата выбрана! Не удалось подтвердить отправку письма автоматически. Напиши мне на ' + EMAIL_TO + ' — я буду знать о выборе.', 'error');
+        }
+        showScreen('done');
+      });
+      $('finishDone').addEventListener('click', () => showScreen('start'));
+
+      $('tapBasya').addEventListener('click', () => {
+        $('tapBasya').classList.remove('patted');
+        void $('tapBasya').offsetWidth;
+        $('tapBasya').classList.add('patted');
+        $('dialogPanel').classList.add('visible');
+        $('whyText').focus();
+      });
+      $('sendWhy').addEventListener('click', async () => {
+        const reason = $('whyText').value.trim();
+        if (!reason) {
+          setStatus('whyStatus', 'Бася ждёт хотя бы пару слов…', 'error');
+          $('whyText').focus();
+          return;
+        }
+        $('sendWhy').disabled = true;
+        $('sendWhy').textContent = 'Бася читает…';
+        setStatus('whyStatus', 'Бася прочитал твоё сообщение ♡', 'success');
+        const mailMessage = [
+          'Аня нажала «Нет» и написала Баське:', '', reason, '',
+          'Время ответа: ' + new Date().toLocaleString('ru-RU'),
+          'Часовой пояс устройства: ' + getTimezone()
+        ].join('\n');
+
+        // Не блокируем сценарий из-за почтовой сети: ответ Басин показываем сразу,
+        // а результат отправки письма обновляем уже на следующем экране.
+        showScreen('reply');
+        setStatus('replyMailStatus', 'Бася передаёт твоё сообщение…', '');
+        sendMail('Аня ответила Баське', mailMessage)
+          .then(() => setStatus('replyMailStatus', 'Бася передал твоё сообщение почтовому сервису ♡', 'success'))
+          .catch(() => setStatus('replyMailStatus', 'Не получилось передать сообщение почтовому сервису. Попробуй ещё раз позже или напиши напрямую: ' + EMAIL_TO, 'error'))
+          .finally(() => {
+            $('sendWhy').disabled = false;
+            $('sendWhy').textContent = 'Отправить Баське';
+          });
+      });
+      $('secondYes').addEventListener('click', () => showScreen('schedule'));
+      $('secondNo').addEventListener('click', () => {
+        showScreen('goodbye');
+        document.body.classList.remove('is-closing','is-closed');
+        if (closingTimer) clearTimeout(closingTimer);
+        closingTimer = setTimeout(() => {
+          document.body.classList.add('is-closing');
+          setTimeout(() => document.body.classList.add('is-closed'), 900);
+        }, 5000);
+      });
+
+      // Простая автономная оболочка для добавления на экран «Домой».
+      if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      }
+    })();
+  </script>
+</body>
+</html>
